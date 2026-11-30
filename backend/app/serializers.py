@@ -39,3 +39,6 @@ def entry_to_dict(e, with_comments=False):
     if with_comments:
         data["comments"] = [comment_to_dict(c) for c in e.comments]
     return data
+
+def user_to_dict(u):
+    return {"id": u.id, "email": u.email, "name": u.name, "avatar_url": u.avatar_url}

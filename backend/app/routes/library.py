@@ -1,11 +1,12 @@
 from flask import Blueprint, abort, jsonify, request
 
-from ..auth_stub import get_current_user
+from ..auth import get_current_user, require_login
 from ..extensions import db
 from ..models import LibraryEntry, Media
 from ..serializers import entry_to_dict
 
 bp = Blueprint("library", __name__)
+bp.before_request(require_login)
 
 MEDIA_TYPES = {"movie", "album", "book"}
 STATUSES = {"planned", "in_progress", "done"}

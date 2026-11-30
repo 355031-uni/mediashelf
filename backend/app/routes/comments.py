@@ -1,11 +1,12 @@
 from flask import Blueprint, abort, jsonify, request
 
-from ..auth_stub import get_current_user
+from ..auth import get_current_user, require_login
 from ..extensions import db
 from ..models import Comment, LibraryEntry
 from ..serializers import comment_to_dict
 
 bp = Blueprint("comments", __name__)
+bp.before_request(require_login)
 
 
 def get_own_entry_or_404(entry_id):

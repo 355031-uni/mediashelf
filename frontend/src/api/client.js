@@ -26,4 +26,6 @@ export const api = {
     request(`/library/${entryId}/comments`, send('POST', { text })),
   updateComment: (id, text) => request(`/comments/${id}`, send('PATCH', { text })),
   deleteComment: (id) => request(`/comments/${id}`, { method: 'DELETE' }),
+  me: () => request('/auth/me'),
+  logout: () => request('/auth/logout', { method: 'POST' }),
 }
