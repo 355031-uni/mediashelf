@@ -1,14 +1,26 @@
-import { useEffect, useState } from 'react'
+import { NavLink, Route, Routes } from 'react-router-dom'
+import Library from './pages/Library'
+import ItemDetail from './pages/ItemDetail'
+import AddItem from './pages/AddItem'
 
 export default function App() {
-  const [status, setStatus] = useState('...')
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((r) => r.json())
-      .then((d) => setStatus(d.status))
-      .catch(() => setStatus('backend non raggiungibile'))
-  }, [])
-
-  return <h1>MediaShelf – backend: {status}</h1>
+  return (
+    <>
+      <header className="topbar">
+        <h1>MediaShelf</h1>
+        <nav>
+          <NavLink to="/" end>Libreria</NavLink>
+          <NavLink to="/add">Aggiungi</NavLink>
+        </nav>
+      </header>
+      <main>
+        <Routes>
+          <Route path="/" element={<Library />} />
+          <Route path="/add" element={<AddItem />} />
+          <Route path="/library/:id" element={<ItemDetail />} />
+          <Route path="*" element={<p>Pagina non trovata.</p>} />
+        </Routes>
+      </main>
+    </>
+  )
 }
