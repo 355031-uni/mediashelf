@@ -6,6 +6,8 @@ load_dotenv()
 
 
 class Config:
+    TMDB_READ_TOKEN = os.getenv("TMDB_READ_TOKEN")
+    MEDIA_CACHE_DAYS = int(os.getenv("MEDIA_CACHE_DAYS", "30"))
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me")
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///mediashelf.db")
 

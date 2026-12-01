@@ -1,3 +1,6 @@
+from ..services import media_service
+from ..services.providers.base import ProviderError, ProviderNotFound
+
 from flask import Blueprint, abort, jsonify, request
 
 from ..auth import get_current_user, require_login
@@ -62,7 +65,6 @@ def list_entries():
         total=result.total,
     )
 
-
 @bp.post("/library")
 def create_entry():
     user = get_current_user()
@@ -70,20 +72,40 @@ def create_entry():
 
     if data.get("type") not in MEDIA_TYPES:
         return jsonify(error="type deve essere movie, album o book"), 400
-    if "title" not in data:
-        return jsonify(error="title obbligatorio"), 400
     if error := check_fields(data):
         return jsonify(error=error), 400
 
-    media = Media(
-        type=data["type"],
-        title=data["title"].strip(),
-        creator=data.get("creator"),
-        year=data.get("year"),
-        cover_url=data.get("cover_url"),
-        description=data.get("description"),
-        external_source="manual",
-    )
+    if data.get("external_id"):
+        # Elemento trovato con la ricerca: metadati dal provider (o dalla cache)
+        try:
+            media = media_service.get_or_fetch(data["type"], data["external_id"])
+        except media_service.UnsupportedType:
+            return jsonify(error="Ricerca non disponibile per questo tipo"), 400
+        except ProviderNotFound:  # va prima di ProviderError, di cui è sottoclasse
+            return jsonify(error="Elemento non trovato sul provider"), 404
+        except ProviderError as e:
+            return jsonify(error=str(e)), 502
+        db.session.commit()  # salva comunque la cache
+
+        already = db.session.execute(
+            db.select(LibraryEntry).filter_by(user_id=user.id, media_id=media.id)
+        ).scalar_one_or_none()
+        if already:
+            return jsonify(error="Questo elemento è già nella tua libreria"), 409
+    else:
+        # Inserimento manuale
+        if "title" not in data:
+            return jsonify(error="title obbligatorio"), 400
+        media = Media(
+            type=data["type"],
+            title=data["title"].strip(),
+            creator=data.get("creator"),
+            year=data.get("year"),
+            cover_url=data.get("cover_url"),
+            description=data.get("description"),
+            external_source="manual",
+        )
+
     entry = LibraryEntry(
         user=user,
         media=media,

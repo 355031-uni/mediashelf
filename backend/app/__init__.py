@@ -2,7 +2,6 @@ from flask import Flask, jsonify
 from .config import Config
 from .extensions import db, oauth
 
-
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
@@ -26,8 +25,9 @@ def create_app():
     from .routes.comments import bp as comments_bp
     from .routes.health import bp as health_bp
     from .routes.library import bp as library_bp
+    from .routes.search import bp as search_bp
 
-    for blueprint in (health_bp, auth_bp, library_bp, comments_bp):
+    for blueprint in (health_bp, auth_bp, search_bp, library_bp, comments_bp):
         app.register_blueprint(blueprint, url_prefix="/api")
 
     @app.errorhandler(404)
