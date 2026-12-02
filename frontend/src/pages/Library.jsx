@@ -61,7 +61,7 @@ export default function Library() {
       <div className="grid">
         {data?.items.map((e) => (
           <Link key={e.id} to={`/library/${e.id}`} className="card">
-            {e.media.cover_url && <img src={e.media.cover_url} alt="" />}
+            {e.media.cover_url && <img src={e.media.cover_url} alt=""/>}
             <h3>{e.media.title}</h3>
             <p className="muted">
               {TYPE_LABELS[e.media.type]}

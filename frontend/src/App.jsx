@@ -5,6 +5,8 @@ import AddItem from './pages/AddItem'
 import ItemDetail from './pages/ItemDetail'
 import Library from './pages/Library'
 import Login from './pages/Login'
+import Search from './pages/Search'
+
 
 export default function App() {
   const { user, logout } = useAuth()
@@ -17,6 +19,7 @@ export default function App() {
           {user && (
             <>
               <NavLink to="/" end>Libreria</NavLink>
+              <NavLink to="/search">Cerca</NavLink>
               <NavLink to="/add">Aggiungi</NavLink>
               <span className="who">{user.name || user.email}</span>
               <button onClick={logout}>Esci</button>
@@ -29,10 +32,15 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/" element={<ProtectedRoute><Library /></ProtectedRoute>} />
           <Route path="/add" element={<ProtectedRoute><AddItem /></ProtectedRoute>} />
+          <Route path="/search" element={<ProtectedRoute><Search /></ProtectedRoute>} />
           <Route path="/library/:id" element={<ProtectedRoute><ItemDetail /></ProtectedRoute>} />
           <Route path="*" element={<p>Pagina non trovata.</p>} />
         </Routes>
       </main>
+      <footer className="footer">
+        <p>Book data: Open Library. Music data: MusicBrainz. Cover art: Cover Art Archive.</p>
+        This product uses the TMDB API but is not endorsed or certified by TMDB.
+      </footer>
     </>
   )
 }

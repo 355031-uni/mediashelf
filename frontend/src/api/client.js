@@ -28,4 +28,5 @@ export const api = {
   deleteComment: (id) => request(`/comments/${id}`, { method: 'DELETE' }),
   me: () => request('/auth/me'),
   logout: () => request('/auth/logout', { method: 'POST' }),
+  search: (type, q) => request(`/search?type=${type}&q=${encodeURIComponent(q)}`),
 }

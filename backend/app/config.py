@@ -6,6 +6,7 @@ load_dotenv()
 
 
 class Config:
+    APP_USER_AGENT = os.getenv("APP_USER_AGENT", "MediaShelf/0.1 (contatto non configurato)")
     TMDB_READ_TOKEN = os.getenv("TMDB_READ_TOKEN")
     MEDIA_CACHE_DAYS = int(os.getenv("MEDIA_CACHE_DAYS", "30"))
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me")

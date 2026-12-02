@@ -1,6 +1,5 @@
-import requests
-
 from .base import MediaData, Provider, ProviderError, ProviderNotFound
+from .http import fetch_json
 
 API = "https://api.themoviedb.org/3"
 IMAGE = "https://image.tmdb.org/t/p/w342"
@@ -16,28 +15,15 @@ class TmdbProvider(Provider):
     def _get(self, path, params=None):
         if not self.token:
             raise ProviderError("TMDB non configurato")
-        try:
-            r = requests.get(
-                f"{API}{path}",
-                params={"language": "it-IT", **(params or {})},
-                headers={
-                    "Authorization": f"Bearer {self.token}",
-                    "accept": "application/json",
-                },
-                timeout=8,
-            )
-        except requests.RequestException as e:
-            raise ProviderError("TMDB non raggiungibile") from e
-
-        if r.status_code == 404:
-            raise ProviderNotFound("Elemento non trovato su TMDB")
-        if r.status_code in (401, 403):
-            raise ProviderError("Credenziali TMDB non valide")
-        if r.status_code == 429:
-            raise ProviderError("Troppe richieste a TMDB, riprova tra poco")
-        if not r.ok:
-            raise ProviderError(f"Errore TMDB ({r.status_code})")
-        return r.json()
+        return fetch_json(
+            f"{API}{path}",
+            service="TMDB",
+            params={"language": "it-IT", **(params or {})},
+            headers={
+                "Authorization": f"Bearer {self.token}",
+                "accept": "application/json",
+            },
+        )
 
     def _parse(self, item):
         date = item.get("release_date") or ""
