@@ -6,6 +6,8 @@ import ItemDetail from './pages/ItemDetail'
 import Library from './pages/Library'
 import Login from './pages/Login'
 import Search from './pages/Search'
+import Stats from './pages/Stats'
+
 
 
 export default function App() {
@@ -19,8 +21,9 @@ export default function App() {
           {user && (
             <>
               <NavLink to="/" end>Libreria</NavLink>
-              <NavLink to="/search">Cerca</NavLink>
               <NavLink to="/add">Aggiungi</NavLink>
+              <NavLink to="/search">Cerca</NavLink>
+              <NavLink to="/stats">Statistiche</NavLink>
               <span className="who">{user.name || user.email}</span>
               <button onClick={logout}>Esci</button>
             </>
@@ -33,6 +36,7 @@ export default function App() {
           <Route path="/" element={<ProtectedRoute><Library /></ProtectedRoute>} />
           <Route path="/add" element={<ProtectedRoute><AddItem /></ProtectedRoute>} />
           <Route path="/search" element={<ProtectedRoute><Search /></ProtectedRoute>} />
+          <Route path="/stats" element={<ProtectedRoute><Stats /></ProtectedRoute>} />
           <Route path="/library/:id" element={<ProtectedRoute><ItemDetail /></ProtectedRoute>} />
           <Route path="*" element={<p>Pagina non trovata.</p>} />
         </Routes>
