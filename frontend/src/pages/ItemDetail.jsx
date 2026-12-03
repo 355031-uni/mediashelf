@@ -11,6 +11,9 @@ export default function ItemDetail() {
   const [newComment, setNewComment] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [editText, setEditText] = useState('')
+  const [tagInput, setTagInput] = useState('')
+  const [editingMedia, setEditingMedia] = useState(false)
+  const [form, setForm] = useState({})
 
   const load = useCallback(
     () => api.getEntry(id).then(setEntry).catch((e) => setError(e.message)),
@@ -41,8 +44,47 @@ export default function ItemDetail() {
     }
   }
 
+  function startEditMedia() {
+    const m = entry.media
+    setForm({
+      title: m.title,
+      creator: m.creator ?? '',
+      year: m.year ?? '',
+      cover_url: m.cover_url ?? '',
+      description: m.description ?? '',
+    })
+    setEditingMedia(true)
+  }
+
+  const setField = (name) => (e) => setForm((f) => ({ ...f, [name]: e.target.value }))
+
+  function saveMedia(e) {
+    e.preventDefault()
+    run(async () => {
+      await api.updateEntry(id, {
+        title: form.title,
+        creator: form.creator || null,
+        year: form.year === '' ? null : Number(form.year),
+        cover_url: form.cover_url || null,
+        description: form.description || null,
+      })
+      setEditingMedia(false)
+    })
+  }
+
+  function addTag(e) {
+    e.preventDefault()
+    const name = tagInput.trim()
+    if (!name) return
+    run(async () => {
+      await api.setEntryTags(id, [...entry.tags, name])
+      setTagInput('')
+    })
+  }
+
   if (!entry) return error ? <p className="error">{error}</p> : <p>Caricamento…</p>
   const { media } = entry
+  const isManual = media.external_source === 'manual'
 
   return (
     <section>
@@ -50,15 +92,48 @@ export default function ItemDetail() {
       {error && <p className="error">{error}</p>}
 
       <div className="detail">
-        {media.cover_url && <img src={media.cover_url} alt="" />}
+        {media.cover_url && (
+          <img
+            src={media.cover_url}
+            alt=""
+            referrerPolicy="no-referrer"
+            onError={(ev) => (ev.currentTarget.style.display = 'none')}
+          />
+        )}
         <div>
-          <h2>{media.title}</h2>
-          <p className="muted">
-            {TYPE_LABELS[media.type]}
-            {media.creator && ` · ${media.creator}`}
-            {media.year && ` · ${media.year}`}
-          </p>
-          {media.description && <p>{media.description}</p>}
+          {editingMedia ? (
+            <form className="form" onSubmit={saveMedia}>
+              <label>Titolo *
+                <input value={form.title} onChange={setField('title')} required />
+              </label>
+              <label>Autore / regista / artista
+                <input value={form.creator} onChange={setField('creator')} />
+              </label>
+              <label>Anno
+                <input type="number" value={form.year} onChange={setField('year')} />
+              </label>
+              <label>URL copertina
+                <input value={form.cover_url} onChange={setField('cover_url')} />
+              </label>
+              <label>Descrizione
+                <textarea rows={3} value={form.description} onChange={setField('description')} />
+              </label>
+              <div className="row">
+                <button type="submit">Salva</button>
+                <button type="button" onClick={() => setEditingMedia(false)}>Annulla</button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <h2>{media.title}</h2>
+              <p className="muted">
+                {TYPE_LABELS[media.type]}
+                {media.creator && ` · ${media.creator}`}
+                {media.year && ` · ${media.year}`}
+              </p>
+              {media.description && <p>{media.description}</p>}
+            </>
+          )}
 
           <label>
             Stato{' '}
@@ -89,7 +164,35 @@ export default function ItemDetail() {
               ))}
             </select>
           </label>
+
+          <div className="tags">
+            {entry.tags.map((t) => (
+              <span key={t} className="chip">
+                {t}
+                <button
+                  aria-label={`Rimuovi ${t}`}
+                  onClick={() =>
+                    run(() => api.setEntryTags(id, entry.tags.filter((x) => x !== t)))
+                  }
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+            <form onSubmit={addTag}>
+              <input
+                placeholder="Nuovo tag…"
+                maxLength={50}
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+              />
+            </form>
+          </div>
+
           <p>
+            {isManual && !editingMedia && (
+              <button onClick={startEditMedia}>Modifica dati</button>
+            )}{' '}
             <button className="danger" onClick={removeEntry}>Elimina elemento</button>
           </p>
         </div>

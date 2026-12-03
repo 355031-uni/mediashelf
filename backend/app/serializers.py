@@ -35,6 +35,7 @@ def entry_to_dict(e, with_comments=False):
         "added_at": _iso(e.added_at),
         "media": media_to_dict(e.media),
         "comments_count": len(e.comments),
+        "tags": sorted(t.name for t in e.tags),
     }
     if with_comments:
         data["comments"] = [comment_to_dict(c) for c in e.comments]

@@ -26,8 +26,10 @@ def create_app():
     from .routes.health import bp as health_bp
     from .routes.library import bp as library_bp
     from .routes.search import bp as search_bp
+    from .routes.tags import bp as tags_bp
+    from .routes.stats import bp as stats_bp
 
-    for blueprint in (health_bp, auth_bp, search_bp, library_bp, comments_bp):
+    for blueprint in (health_bp, auth_bp, search_bp, library_bp, comments_bp, tags_bp, stats_bp):
         app.register_blueprint(blueprint, url_prefix="/api")
 
     @app.errorhandler(404)

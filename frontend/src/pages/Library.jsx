@@ -4,10 +4,16 @@ import { api } from '../api/client'
 import { STATUS_LABELS, TYPE_LABELS } from '../labels'
 
 export default function Library() {
-  const [filters, setFilters] = useState({ type: '', status: '', q: '' })
+  const [filters, setFilters] = useState({ type: '', status: '', tag: '', q: '' })
   const [page, setPage] = useState(1)
   const [data, setData] = useState(null)
+  const [tags, setTags] = useState([])
   const [error, setError] = useState('')
+
+  // Elenco dei tag dell'utente, per il menu dei filtri
+  useEffect(() => {
+    api.getTags().then(setTags).catch(() => {})
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -50,18 +56,31 @@ export default function Library() {
             <option key={v} value={v}>{l}</option>
           ))}
         </select>
+        <select value={filters.tag} onChange={(e) => updateFilter('tag', e.target.value)}>
+          <option value="">Tutti i tag</option>
+          {tags.map((t) => (
+            <option key={t.id} value={t.name}>{t.name} ({t.count})</option>
+          ))}
+        </select>
       </div>
 
       {error && <p className="error">{error}</p>}
       {!data && !error && <p>Caricamento…</p>}
       {data && data.items.length === 0 && (
-        <p>Nessun elemento. <Link to="/add">Aggiungine uno</Link>.</p>
+        <p>Nessun elemento. <Link to="/search">Cercane uno</Link> o <Link to="/add">aggiungilo a mano</Link>.</p>
       )}
 
       <div className="grid">
         {data?.items.map((e) => (
           <Link key={e.id} to={`/library/${e.id}`} className="card">
-            {e.media.cover_url && <img src={e.media.cover_url} alt=""/>}
+            {e.media.cover_url && (
+              <img
+                src={e.media.cover_url}
+                alt=""
+                referrerPolicy="no-referrer"
+                onError={(ev) => (ev.currentTarget.style.display = 'none')}
+              />
+            )}
             <h3>{e.media.title}</h3>
             <p className="muted">
               {TYPE_LABELS[e.media.type]}
@@ -73,6 +92,9 @@ export default function Library() {
               {e.rating && ` ★ ${e.rating}/10`}
               {e.comments_count > 0 && ` · 💬 ${e.comments_count}`}
             </p>
+            {e.tags.length > 0 && (
+              <p className="muted">{e.tags.map((t) => `#${t}`).join(' ')}</p>
+            )}
           </Link>
         ))}
       </div>

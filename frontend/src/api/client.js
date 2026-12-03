@@ -29,4 +29,7 @@ export const api = {
   me: () => request('/auth/me'),
   logout: () => request('/auth/logout', { method: 'POST' }),
   search: (type, q) => request(`/search?type=${type}&q=${encodeURIComponent(q)}`),
+  getTags: () => request('/tags'),
+  setEntryTags: (id, tags) => request(`/library/${id}/tags`, send('PUT', { tags })),
+  stats: () => request('/stats'),
 }

@@ -5,7 +5,7 @@ from flask import Blueprint, abort, jsonify, request
 
 from ..auth import get_current_user, require_login
 from ..extensions import db
-from ..models import LibraryEntry, Media
+from ..models import LibraryEntry, Media, Tag
 from ..serializers import entry_to_dict
 
 bp = Blueprint("library", __name__)
@@ -55,6 +55,8 @@ def list_entries():
         query = query.where(LibraryEntry.status == status)
     if q := request.args.get("q"):
         query = query.where(Media.title.ilike(f"%{q}%"))
+    if tag := request.args.get("tag"):
+        query = query.where(LibraryEntry.tags.any(Tag.name == tag.strip().lower()))
     query = query.order_by(LibraryEntry.added_at.desc())
 
     result = db.paginate(query, page=page, per_page=per_page, error_out=False)
