@@ -97,3 +97,4 @@ frontend/   Applicazione React
 docs/       Presentazione (PDF) e diagramma ER
 ```
 
+---
