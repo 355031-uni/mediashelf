@@ -85,7 +85,6 @@ npm run dev
 ```
 L'applicazione è disponibile su `http://localhost:5173`.
 
-```
 
 ---
 
