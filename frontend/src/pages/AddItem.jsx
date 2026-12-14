@@ -29,7 +29,6 @@ export default function AddItem() {
   return (
     <section>
       <h2>Aggiungi un elemento</h2>
-      <p className="muted">Inserimento manuale. La ricerca automatica arriverà più avanti.</p>
       <form className="form" onSubmit={submit}>
         <label>Tipo
           <select value={form.type} onChange={set('type')}>

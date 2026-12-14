@@ -72,7 +72,7 @@ export default function Search() {
         {results?.map((r) => (
           <li key={r.external_id}>
             {r.cover_url ? <img src={r.cover_url} alt="" referrerPolicy="no-referrer"
-     onError={(ev) => (ev.currentTarget.style.visibility = 'hidden')} /> : <div className="nocover" />}
+            onError={(ev) => (ev.currentTarget.style.visibility = 'hidden')} /> : <div className="nocover" />}
             <div>
               <h3>{r.title}{r.year && ` (${r.year})`}</h3>
               {r.creator && <p className="muted">{r.creator}</p>}
