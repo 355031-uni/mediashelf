@@ -144,6 +144,3 @@ Si dichiara che per la realizzazione del presente progetto software ci si è avv
 
 - Claude: utilizzato come supporto per la scrittura di alcuni blocchi di codice.
 - Gemini: come supporto per la scelta delle API esterne.
-
-
-
